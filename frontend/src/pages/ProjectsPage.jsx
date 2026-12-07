@@ -173,7 +173,9 @@ export default function ProjectsPage() {
   }
 
   async function removeFile() {
-    if (!current || !selected || !window.confirm('Dosya silinsin mi?')) return
+    if (!current || !selected) return
+    const message = selected.directory ? 'Klasör ve içindeki dosyalar silinsin mi?' : 'Dosya silinsin mi?'
+    if (!window.confirm(message)) return
     await api(`/api/projects/${current.id}/files/${selected.id}`, { method: 'DELETE' })
     setSelected(null)
     setDraft('')
@@ -248,7 +250,16 @@ export default function ProjectsPage() {
           )}
         </div>
         <div className="card editor-pane">
-          {!selected || selected.directory ? <Empty>{selected?.directory ? 'Klasör seçildi. İçine dosya yükleyebilir veya oluşturabilirsin.' : 'Düzenlemek için bir dosya seç.'}</Empty> : selected.binary ? (
+          {!selected ? <Empty>Düzenlemek için bir dosya seç.</Empty> : selected.directory ? (
+            <div className="stack">
+              <strong>{selected.name}</strong>
+              <p className="muted">Klasör seçildi. İçine dosya yükleyebilir veya oluşturabilirsin.</p>
+              <div className="actions">
+                <button className="btn ghost" type="button" onClick={renameFile}>Adlandır</button>
+                <button className="btn danger" type="button" onClick={removeFile}>Sil</button>
+              </div>
+            </div>
+          ) : selected.binary ? (
             <div className="stack">
               <strong>{selected.name}</strong>
               <p className="muted">Bu dosya metin değil. Bilgisayarından indirip açabilirsin.</p>
