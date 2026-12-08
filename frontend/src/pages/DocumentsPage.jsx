@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { api, apiBlob } from '../api'
 import { Banner, Empty, Field, Modal, PageHeader, Tabs } from '../components/ui'
 import { formatWhen, includesText } from '../labels'
@@ -16,6 +16,7 @@ export default function DocumentsPage() {
   const [query, setQuery] = useState('')
   const [error, setError] = useState('')
   const [preview, setPreview] = useState(null)
+  const keptUrls = useRef(new Set())
   const [rename, setRename] = useState(null)
   const [panel, setPanel] = useState('results')
 
@@ -28,8 +29,12 @@ export default function DocumentsPage() {
   }, [])
 
   useEffect(() => () => {
-    if (preview?.url) URL.revokeObjectURL(preview.url)
+    if (preview?.url && !keptUrls.current.has(preview.url)) URL.revokeObjectURL(preview.url)
   }, [preview])
+
+  useEffect(() => () => {
+    keptUrls.current.forEach((url) => URL.revokeObjectURL(url))
+  }, [])
 
   const visible = documents.filter((doc) => includesText(query, doc.name, doc.originalFilename))
 
@@ -56,6 +61,16 @@ export default function DocumentsPage() {
     const blob = await apiBlob(`/api/documents/${doc.id}/file`)
     if (preview?.url) URL.revokeObjectURL(preview.url)
     setPreview({ name: doc.name, url: URL.createObjectURL(blob) })
+  }
+
+  function openInNewTab() {
+    if (!preview?.url) return
+    const tab = window.open(preview.url, '_blank')
+    if (!tab) {
+      setError('Yeni sekme açılamadı. Tarayıcı açılır pencereleri engelliyor olabilir.')
+      return
+    }
+    keptUrls.current.add(preview.url)
   }
 
   async function download(doc) {
@@ -132,6 +147,9 @@ export default function DocumentsPage() {
       )}
       {preview ? (
         <Modal title={preview.name} onClose={() => setPreview(null)}>
+          <div className="actions">
+            <button className="btn ghost" type="button" onClick={openInNewTab}>Yeni sekmede aç</button>
+          </div>
           <iframe className="pdf-frame" title={preview.name} src={preview.url} />
         </Modal>
       ) : null}
