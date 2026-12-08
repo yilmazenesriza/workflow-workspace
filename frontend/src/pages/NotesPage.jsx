@@ -36,12 +36,13 @@ export default function NotesPage() {
     const body = { title, content }
     try {
       if (selected) {
-        const updated = await api(`/api/notes/${selected.id}`, { method: 'PUT', body })
-        setSelectedId(updated.id)
+        await api(`/api/notes/${selected.id}`, { method: 'PUT', body })
       } else {
-        const created = await api('/api/notes', { method: 'POST', body })
-        setSelectedId(created.id)
+        await api('/api/notes', { method: 'POST', body })
       }
+      setSelectedId(null)
+      setTitle('')
+      setContent('')
       await load()
       setPanel('results')
     } catch (err) {
