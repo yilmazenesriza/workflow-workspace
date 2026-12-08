@@ -118,8 +118,18 @@ export default function JobsPage() {
                 <span>{jobStatus[job.status]}</span>
                 <span>{formatWhen(job.appliedOn)}</span>
               </div>
-              {job.criteria ? <p>{job.criteria}</p> : null}
-              {job.notes ? <p>{job.notes}</p> : null}
+              {job.criteria ? (
+                <div className="job-block">
+                  <strong>Kriterler</strong>
+                  <p>{job.criteria}</p>
+                </div>
+              ) : null}
+              {job.notes ? (
+                <div className="job-block">
+                  <strong>Notlar</strong>
+                  <p>{job.notes}</p>
+                </div>
+              ) : null}
               {job.url ? <a href={job.url} target="_blank" rel="noreferrer">İlanı aç</a> : null}
             </div>
             <div className="actions">
