@@ -21,7 +21,7 @@ export function Empty({ children }) {
   return <div className="empty">{children}</div>
 }
 
-export function Modal({ title, onClose, children }) {
+export function Modal({ title, onClose, children, compact = false }) {
   useEffect(() => {
     const onKey = (event) => {
       if (event.key === 'Escape') onClose()
@@ -32,7 +32,7 @@ export function Modal({ title, onClose, children }) {
 
   return (
     <div className="modal-back" onClick={onClose}>
-      <div className="modal" onClick={(event) => event.stopPropagation()} role="dialog" aria-modal="true">
+      <div className={compact ? 'modal compact' : 'modal'} onClick={(event) => event.stopPropagation()} role="dialog" aria-modal="true">
         <div className="modal-top">
           <h2>{title}</h2>
           <button className="icon-btn" type="button" onClick={onClose} aria-label="Kapat">×</button>

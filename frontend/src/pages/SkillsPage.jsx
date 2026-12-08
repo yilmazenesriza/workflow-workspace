@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { api } from '../api'
-import { Banner, Empty, Field, PageHeader, Progress, Tabs } from '../components/ui'
+import { Banner, Empty, Field, Modal, PageHeader, Progress, Tabs } from '../components/ui'
 import { includesText, learningStatus } from '../labels'
 
 const emptySkill = { name: '', category: '', level: 40, notes: '' }
@@ -18,6 +18,7 @@ export default function SkillsPage() {
   const [panel, setPanel] = useState('results')
   const [entry, setEntry] = useState('skill')
   const [filterId, setFilterId] = useState(null)
+  const [noteSkill, setNoteSkill] = useState(null)
 
   async function load() {
     const [skillData, lessonData] = await Promise.all([api('/api/skills'), api('/api/learning')])
@@ -189,6 +190,16 @@ export default function SkillsPage() {
                 <div className="meta">
                   <span>{skill.category || 'Kategori yok'}</span>
                   <span>%{skill.level}</span>
+                  {skill.notes?.trim() ? (
+                    <button
+                      className="note-mark"
+                      type="button"
+                      aria-label={`${skill.name} notunu göster`}
+                      onClick={() => setNoteSkill(skill)}
+                    >
+                      <NoteIcon />
+                    </button>
+                  ) : null}
                 </div>
                 <Progress value={skill.level} />
               </div>
@@ -221,6 +232,22 @@ export default function SkillsPage() {
             ))}
         </div>
       )}
+      {noteSkill ? (
+        <Modal title={`${noteSkill.name} notu`} compact onClose={() => setNoteSkill(null)}>
+          <p className="note-popup">{noteSkill.notes}</p>
+        </Modal>
+      ) : null}
     </section>
+  )
+}
+
+function NoteIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path
+        fill="currentColor"
+        d="M6.5 3.5h8.2l4.8 4.8v12.2a1.5 1.5 0 0 1-1.5 1.5H6.5A1.5 1.5 0 0 1 5 20.5V5a1.5 1.5 0 0 1 1.5-1.5Zm7.4 1.6v3.7h3.7l-3.7-3.7ZM8 12.2h8v1.4H8v-1.4Zm0 3.2h6.2v1.4H8v-1.4Z"
+      />
+    </svg>
   )
 }
