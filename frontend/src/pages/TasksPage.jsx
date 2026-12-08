@@ -95,7 +95,7 @@ export default function TasksPage() {
         <Field label="Açıklama"><textarea rows="3" value={form.description} onChange={(event) => setForm({ ...form, description: event.target.value })} /></Field>
         <div className="actions">
           <button className="btn primary" type="submit">{editing ? 'Kaydet' : 'Ekle'}</button>
-          {editing ? <button className="btn ghost" type="button" onClick={() => { setEditing(null); setForm(emptyTask) }}>Vazgeç</button> : null}
+          {editing ? <button className="btn ghost" type="button" onClick={() => { setEditing(null); setForm(emptyTask); setPanel('results') }}>Vazgeç</button> : null}
         </div>
       </form>
       ) : (

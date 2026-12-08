@@ -70,6 +70,7 @@ export default function SkillsPage() {
     setSelectedId(null)
     setSkillForm(emptySkill)
     await load()
+    setPanel('results')
   }
 
   async function saveLesson(event) {
@@ -140,6 +141,7 @@ export default function SkillsPage() {
             <div className="actions">
               <button className="btn primary" type="submit">{selected ? 'Kaydet' : 'Ekle'}</button>
               {selected ? <button className="btn danger" type="button" onClick={removeSkill}>Sil</button> : null}
+              {selected ? <button className="btn ghost" type="button" onClick={() => { setSelectedId(null); setSkillForm(emptySkill); setPanel('results') }}>Vazgeç</button> : null}
             </div>
           </form>
           ) : (
@@ -165,7 +167,7 @@ export default function SkillsPage() {
             <Field label="Ders notu"><textarea rows="3" value={lessonForm.notes} onChange={(event) => setLessonForm({ ...lessonForm, notes: event.target.value })} /></Field>
             <div className="actions">
               <button className="btn primary" type="submit">{editingLesson ? 'Güncelle' : 'Ders ekle'}</button>
-              {editingLesson ? <button className="btn ghost" type="button" onClick={() => { setEditingLesson(null); setLessonForm({ ...emptyLesson, skillId: selectedId || '' }) }}>Vazgeç</button> : null}
+              {editingLesson ? <button className="btn ghost" type="button" onClick={() => { setEditingLesson(null); setLessonForm({ ...emptyLesson, skillId: selectedId || '' }); setPanel('results') }}>Vazgeç</button> : null}
             </div>
           </form>
           )}

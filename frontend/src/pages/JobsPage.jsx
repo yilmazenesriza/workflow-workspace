@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { api } from '../api'
-import { Banner, Empty, Field, PageHeader, Tabs } from '../components/ui'
+import { Banner, Empty, ExpandableText, Field, PageHeader, Tabs } from '../components/ui'
 import { formatWhen, includesText, jobStatus } from '../labels'
 
 const emptyJob = { company: '', roleTitle: '', location: '', url: '', status: 'SAVED', appliedOn: '', criteria: '', notes: '' }
@@ -91,11 +91,11 @@ export default function JobsPage() {
           </select>
         </Field>
         <Field label="Başvuru tarihi"><input type="date" value={form.appliedOn} onChange={(event) => setForm({ ...form, appliedOn: event.target.value })} /></Field>
-        <Field label="Kriterler"><textarea rows="3" value={form.criteria} onChange={(event) => setForm({ ...form, criteria: event.target.value })} placeholder="Deneyim, teknoloji, maaş, lokasyon..." /></Field>
-        <Field label="Notlar"><textarea rows="3" value={form.notes} onChange={(event) => setForm({ ...form, notes: event.target.value })} /></Field>
+        <Field label="Kriterler"><textarea rows="8" value={form.criteria} onChange={(event) => setForm({ ...form, criteria: event.target.value })} placeholder="Deneyim, teknoloji, maaş, lokasyon..." /></Field>
+        <Field label="Notlar"><textarea rows="8" value={form.notes} onChange={(event) => setForm({ ...form, notes: event.target.value })} /></Field>
         <div className="actions">
           <button className="btn primary" type="submit">{editing ? 'Kaydet' : 'Ekle'}</button>
-          {editing ? <button className="btn ghost" type="button" onClick={() => { setEditing(null); setForm(emptyJob) }}>Vazgeç</button> : null}
+          {editing ? <button className="btn ghost" type="button" onClick={() => { setEditing(null); setForm(emptyJob); setPanel('results') }}>Vazgeç</button> : null}
         </div>
       </form>
       ) : (
@@ -121,13 +121,13 @@ export default function JobsPage() {
               {job.criteria ? (
                 <div className="job-block">
                   <strong>Kriterler</strong>
-                  <p>{job.criteria}</p>
+                  <ExpandableText text={job.criteria} />
                 </div>
               ) : null}
               {job.notes ? (
                 <div className="job-block">
                   <strong>Notlar</strong>
-                  <p>{job.notes}</p>
+                  <ExpandableText text={job.notes} />
                 </div>
               ) : null}
               {job.url ? <a href={job.url} target="_blank" rel="noreferrer">İlanı aç</a> : null}

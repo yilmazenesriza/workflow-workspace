@@ -36,11 +36,15 @@ p { margin: 0; }
   position: sticky;
   top: 0;
   height: 100vh;
+  height: 100dvh;
+  max-height: 100vh;
+  max-height: 100dvh;
+  overflow: hidden;
 }
-.brand { display: grid; gap: 4px; padding: 0 8px; }
+.brand { display: grid; gap: 4px; padding: 0 8px; flex-shrink: 0; }
 .brand span, .sidebar-foot span, .muted, .item-btn span, .record span, .plain span { color: var(--muted); font-size: 0.92rem; }
 .sidebar span, .sidebar-foot span { color: #b7c7c1; }
-.sidebar nav { display: grid; gap: 4px; }
+.sidebar nav { display: grid; gap: 4px; align-content: start; min-height: 0; overflow-y: auto; }
 .sidebar a {
   color: #e7efe9;
   text-decoration: none;
@@ -48,7 +52,7 @@ p { margin: 0; }
   border-radius: 12px;
 }
 .sidebar a.active, .sidebar a:hover { background: rgba(255,255,255,0.08); }
-.sidebar-foot { margin-top: auto; display: grid; gap: 6px; padding: 12px; }
+.sidebar-foot { margin-top: auto; display: grid; gap: 6px; padding: 12px; flex-shrink: 0; overflow-wrap: anywhere; }
 .sidebar-foot button, .menu-btn, .btn, .chip, .icon-btn, .note-mark {
   border: 0;
   border-radius: 12px;
@@ -148,6 +152,23 @@ textarea { resize: vertical; }
 .record-body { display: grid; gap: 8px; min-width: 0; }
 .record-body strong { display: block; font-size: 1.05rem; line-height: 1.3; }
 .record-body p { white-space: pre-wrap; color: #3f3832; }
+.expandable { display: grid; gap: 4px; }
+.record-body p.clamp {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  overflow: hidden;
+}
+.read-more {
+  justify-self: start;
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  padding: 0;
+  font-weight: 650;
+  cursor: pointer;
+}
+.read-more:hover { text-decoration: underline; }
 .job-block { display: grid; gap: 4px; }
 .record-body .job-block strong { font-size: 0.95rem; font-weight: 700; }
 .meta { display: flex; flex-wrap: wrap; gap: 6px; }

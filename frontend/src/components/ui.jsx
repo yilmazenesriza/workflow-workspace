@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 
 export function PageHeader({ title, subtitle, children }) {
   return (
@@ -58,6 +58,31 @@ export function Tabs({ value, onChange, options }) {
           {label}
         </button>
       ))}
+    </div>
+  )
+}
+
+export function ExpandableText({ text }) {
+  const [open, setOpen] = useState(false)
+  const [overflows, setOverflows] = useState(false)
+  const ref = useRef(null)
+
+  useLayoutEffect(() => {
+    const el = ref.current
+    if (!el || open) return
+    setOverflows(el.scrollHeight > el.clientHeight + 1)
+  }, [text, open])
+
+  if (!text) return null
+
+  return (
+    <div className="expandable">
+      <p ref={ref} className={open ? undefined : 'clamp'}>{text}</p>
+      {overflows ? (
+        <button className="read-more" type="button" onClick={() => setOpen((value) => !value)}>
+          {open ? 'Daha az göster' : 'Devamını oku'}
+        </button>
+      ) : null}
     </div>
   )
 }

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { api } from '../api'
-import { Banner, Empty, Field, PageHeader, Tabs } from '../components/ui'
+import { Banner, Empty, ExpandableText, Field, PageHeader, Tabs } from '../components/ui'
 import { formatWhen, includesText } from '../labels'
 
 export default function NotesPage() {
@@ -50,6 +50,14 @@ export default function NotesPage() {
     }
   }
 
+  function cancel() {
+    setSelectedId(null)
+    setTitle('')
+    setContent('')
+    setError('')
+    setPanel('results')
+  }
+
   async function remove() {
     if (!selected || !window.confirm('Not silinsin mi?')) return
     await api(`/api/notes/${selected.id}`, { method: 'DELETE' })
@@ -57,6 +65,7 @@ export default function NotesPage() {
     setTitle('')
     setContent('')
     await load()
+    setPanel('results')
   }
 
   return (
@@ -71,6 +80,7 @@ export default function NotesPage() {
           <div className="actions">
             <button className="btn primary" type="submit">{selected ? 'Güncelle' : 'Ekle'}</button>
             {selected ? <button className="btn danger" type="button" onClick={remove}>Sil</button> : null}
+            <button className="btn ghost" type="button" onClick={cancel}>Vazgeç</button>
           </div>
         </form>
       ) : (
@@ -84,7 +94,7 @@ export default function NotesPage() {
               <div className="record-body">
                 <strong>{note.title}</strong>
                 <div className="meta"><span>{formatWhen(note.updatedAt)}</span></div>
-                {note.content ? <p>{note.content}</p> : null}
+                <ExpandableText text={note.content} />
               </div>
               <button className="btn ghost" type="button" onClick={() => openNote(note)}>Düzenle</button>
             </article>
