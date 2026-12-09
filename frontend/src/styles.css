@@ -79,6 +79,18 @@ p { margin: 0; }
 .stats article, .cards article { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 16px; display: grid; gap: 8px; }
 .stats strong { font-family: "Newsreader", serif; font-size: 1.8rem; }
 .split, .workspace, .notes-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.split > .card { display: flex; flex-direction: column; }
+.pager { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: auto; padding-top: 12px; }
+.page-btn {
+  min-width: 34px;
+  height: 34px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 10px;
+  background: #efe7dc;
+  cursor: pointer;
+}
+.page-btn.active { background: var(--accent); color: white; }
 .workspace { grid-template-columns: 280px 1fr; align-items: start; }
 .notes-layout { grid-template-columns: 280px 1fr; align-items: start; }
 .project-layout { display: grid; grid-template-columns: 280px 260px minmax(0, 1fr); gap: 12px; min-height: 70vh; }

@@ -63,12 +63,10 @@ public class WorkspaceService {
         List<DashboardDtos.TaskPreview> upcoming = tasks.stream()
                 .filter(task -> task.getStatus() != TaskItem.Status.DONE)
                 .sorted(Comparator.comparing(TaskItem::getDueDate, Comparator.nullsLast(LocalDate::compareTo)))
-                .limit(5)
                 .map(task -> new DashboardDtos.TaskPreview(task.getId(), task.getTitle(), task.getStatus().name(), task.getDueDate()))
                 .toList();
         List<DashboardDtos.LearningPreview> active = learning.stream()
                 .filter(item -> item.getStatus() != com.workflow.skill.LearningItem.Status.COMPLETED)
-                .limit(5)
                 .map(item -> new DashboardDtos.LearningPreview(item.getId(), item.getTitle(), item.getProgress(), item.getStatus().name()))
                 .toList();
         return new DashboardDtos.DashboardResponse(

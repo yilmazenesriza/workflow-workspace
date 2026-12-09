@@ -4,6 +4,45 @@ import { api } from '../api'
 import { Banner, PageHeader, Progress } from '../components/ui'
 import { formatWhen, learningStatus, taskStatus } from '../labels'
 
+const PAGE_SIZE = 5
+
+function PagedCard({ title, items, empty, renderItem }) {
+  const [page, setPage] = useState(0)
+  const pageCount = Math.max(1, Math.ceil(items.length / PAGE_SIZE))
+  const current = Math.min(page, pageCount - 1)
+  const visible = items.slice(current * PAGE_SIZE, current * PAGE_SIZE + PAGE_SIZE)
+
+  useEffect(() => {
+    if (page > pageCount - 1) setPage(pageCount - 1)
+  }, [page, pageCount])
+
+  return (
+    <article className="card">
+      <h2>{title}</h2>
+      {items.length === 0 ? <p className="muted">{empty}</p> : (
+        <ul className="plain">
+          {visible.map(renderItem)}
+        </ul>
+      )}
+      {items.length > PAGE_SIZE ? (
+        <nav className="pager" aria-label={`${title} sayfaları`}>
+          {Array.from({ length: pageCount }, (_, index) => (
+            <button
+              key={index}
+              className={index === current ? 'page-btn active' : 'page-btn'}
+              type="button"
+              aria-current={index === current ? 'page' : undefined}
+              onClick={() => setPage(index)}
+            >
+              {index + 1}
+            </button>
+          ))}
+        </nav>
+      ) : null}
+    </article>
+  )
+}
+
 export default function DashboardPage() {
   const [data, setData] = useState(null)
   const [error, setError] = useState('')
@@ -30,39 +69,35 @@ export default function DashboardPage() {
             <article><span>Not</span><strong>{data.noteCount}</strong></article>
           </div>
           <div className="split">
-            <article className="card">
-              <h2>Açık görevler</h2>
-              {data.upcomingTasks.length === 0 ? <p className="muted">Açık görev yok.</p> : (
-                <ul className="plain">
-                  {data.upcomingTasks.map((task) => (
-                    <li key={task.id}>
-                      <Link to="/tasks">{task.title}</Link>
-                      <div className="meta">
-                        <span>{taskStatus[task.status]}</span>
-                        <span>{formatWhen(task.dueDate)}</span>
-                      </div>
-                    </li>
-                  ))}
-                </ul>
+            <PagedCard
+              title="Açık görevler"
+              items={data.upcomingTasks}
+              empty="Açık görev yok."
+              renderItem={(task) => (
+                <li key={task.id}>
+                  <Link to="/tasks">{task.title}</Link>
+                  <div className="meta">
+                    <span>{taskStatus[task.status]}</span>
+                    <span>{formatWhen(task.dueDate)}</span>
+                  </div>
+                </li>
               )}
-            </article>
-            <article className="card">
-              <h2>Devam eden dersler</h2>
-              {data.activeLearning.length === 0 ? <p className="muted">Takip edilen ders yok.</p> : (
-                <ul className="plain">
-                  {data.activeLearning.map((item) => (
-                    <li key={item.id}>
-                      <Link to="/skills">{item.title}</Link>
-                      <div className="meta">
-                        <span>{learningStatus[item.status]}</span>
-                        <span>%{item.progress}</span>
-                      </div>
-                      <Progress value={item.progress} />
-                    </li>
-                  ))}
-                </ul>
+            />
+            <PagedCard
+              title="Devam eden dersler"
+              items={data.activeLearning}
+              empty="Takip edilen ders yok."
+              renderItem={(item) => (
+                <li key={item.id}>
+                  <Link to="/skills">{item.title}</Link>
+                  <div className="meta">
+                    <span>{learningStatus[item.status]}</span>
+                    <span>%{item.progress}</span>
+                  </div>
+                  <Progress value={item.progress} />
+                </li>
               )}
-            </article>
+            />
           </div>
         </>
       ) : null}
