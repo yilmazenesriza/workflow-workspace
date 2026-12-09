@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { api } from '../api'
+import { RichEditor, plainText, sanitizeHtml, toEditorHtml } from '../components/RichText'
 import { Banner, Empty, ExpandableText, Field, PageHeader, Tabs } from '../components/ui'
 import { formatWhen, includesText } from '../labels'
 
@@ -21,7 +22,7 @@ export default function NotesPage() {
   }, [])
 
   const selected = notes.find((note) => note.id === selectedId) || null
-  const visible = notes.filter((note) => includesText(query, note.title, note.content))
+  const visible = notes.filter((note) => includesText(query, note.title, plainText(note.content)))
 
   function openNote(note) {
     setSelectedId(note.id)
@@ -33,7 +34,8 @@ export default function NotesPage() {
   async function save(event) {
     event.preventDefault()
     setError('')
-    const body = { title, content }
+    const stored = plainText(content).trim() ? sanitizeHtml(toEditorHtml(content)) : ''
+    const body = { title, content: stored }
     try {
       if (selected) {
         await api(`/api/notes/${selected.id}`, { method: 'PUT', body })
@@ -76,7 +78,10 @@ export default function NotesPage() {
       {panel === 'entry' ? (
         <form className="card stack" onSubmit={save}>
           <Field label="Başlık"><input value={title} onChange={(event) => setTitle(event.target.value)} required /></Field>
-          <Field label="İçerik"><textarea rows="16" value={content} onChange={(event) => setContent(event.target.value)} /></Field>
+          <div className="field">
+            <span>İçerik</span>
+            <RichEditor value={content} onChange={setContent} />
+          </div>
           <div className="actions">
             <button className="btn primary" type="submit">{selected ? 'Güncelle' : 'Ekle'}</button>
             {selected ? <button className="btn danger" type="button" onClick={remove}>Sil</button> : null}
@@ -94,7 +99,7 @@ export default function NotesPage() {
               <div className="record-body">
                 <strong>{note.title}</strong>
                 <div className="meta"><span>{formatWhen(note.updatedAt)}</span></div>
-                <ExpandableText text={note.content} />
+                <ExpandableText text={note.content} rich />
               </div>
               <button className="btn ghost" type="button" onClick={() => openNote(note)}>Düzenle</button>
             </article>

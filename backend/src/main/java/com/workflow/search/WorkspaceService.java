@@ -125,9 +125,9 @@ public class WorkspaceService {
                 .map(item -> new SearchDtos.Hit("file", item.getProject().getId(), item.getProject().getName() + " / " + item.getName(), snippet(item.getContent()), "/projects"))
                 .toList();
         var notes = noteRepository.findByOwnerOrderByUpdatedAtDesc(owner).stream()
-                .filter(item -> matches(q, item.getTitle(), item.getContent()))
+                .filter(item -> matches(q, item.getTitle(), visibleText(item.getContent())))
                 .limit(20)
-                .map(item -> new SearchDtos.Hit("note", item.getId(), item.getTitle(), snippet(item.getContent()), "/notes"))
+                .map(item -> new SearchDtos.Hit("note", item.getId(), item.getTitle(), snippet(visibleText(item.getContent())), "/notes"))
                 .toList();
         return new SearchDtos.SearchResponse(skills, learning, tasks, jobs, documents, projects, files, notes);
     }
@@ -144,6 +144,17 @@ public class WorkspaceService {
 
     private String normalize(String value) {
         return value.toLowerCase(Locale.forLanguageTag("tr"));
+    }
+
+    private String visibleText(String value) {
+        if (value == null) {
+            return "";
+        }
+        return value.replaceAll("<[^>]*>", " ")
+                .replace("&nbsp;", " ")
+                .replace("&amp;", "&")
+                .replace("&lt;", "<")
+                .replace("&gt;", ">");
     }
 
     private String snippet(String value) {
